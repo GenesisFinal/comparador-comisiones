@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparador de Comisiones: % por Aporte vs. % sobre Fondos</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --amber-accent: #b45309;
+    --amber-strong: #92400e;
+
+    --emerald: #059669;
+    --emerald-dark: #047857;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #a7f3d0;
+
+    --indigo: #4338ca;
+    --indigo-dark: #3730a3;
+    --indigo-bg: #eef2ff;
+    --indigo-border: #c7d2fe;
+
+    --slate-line: #94a3b8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .header-title h1 {
+    margin: 0 0 4px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .header-title p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preset-btn {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+    background: #f8fafc;
+  }
+
+  .preset-btn.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #ffffff;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* Controls Panel */
+  .controls-card {
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .controls-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .segmented button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fcfcfd;
+  }
+
+  .control-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-top label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .input-wrap {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 0 6px;
+    height: 28px;
+    transition: border-color 0.15s ease;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.12);
+  }
+
+  .input-wrap span.affix {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .input-wrap input[type="number"] {
+    width: 62px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding: 0 2px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+    cursor: pointer;
+  }
+
+  .control-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* KPI Row */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+  }
+
+  .kpi-hero {
+    background: linear-gradient(180deg, #fffdf5 0%, var(--amber-bg) 100%);
+    border-color: var(--amber-border);
+  }
+
+  .kpi-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .kpi-hero .kpi-title {
+    color: var(--amber-accent);
+  }
+
+  .kpi-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .kpi-value {
+    font-size: 1.95rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .kpi-hero .kpi-value {
+    color: var(--amber-strong);
+    font-size: 2.2rem;
+  }
+
+  .kpi-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.38;
+  }
+
+  .kpi-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.78rem;
+  }
+
+  .kpi-hero .kpi-meta {
+    border-top-color: #fde68a;
+  }
+
+  .kpi-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+  }
+
+  .kpi-meta-row strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .rule-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #fde68a;
+    color: var(--amber-strong);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-emerald {
+    background: var(--emerald-bg);
+    color: var(--emerald-dark);
+    border: 1px solid var(--emerald-border);
+  }
+
+  .badge-indigo {
+    background: var(--indigo-bg);
+    color: var(--indigo-dark);
+    border: 1px solid var(--indigo-border);
+  }
+
+  .badge-amber {
+    background: var(--amber-bg);
+    color: var(--amber-strong);
+    border: 1px solid var(--amber-border);
+  }
+
+  /* Charts */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .chart-card {
+    padding: 16px 18px 14px;
+    position: relative;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .chart-header h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .chart-header p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .legend-swatch.dashed {
+    background: repeating-linear-gradient(90deg, var(--slate-line) 0 4px, transparent 4px 7px);
+  }
+
+  .legend-swatch.dashed-indigo {
+    background: repeating-linear-gradient(90deg, var(--indigo) 0 5px, transparent 5px 8px);
+  }
+
+  .svg-wrap {
+    width: 100%;
+    position: relative;
+  }
+
+  .svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.95);
+    color: #f8fafc;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    box-shadow: var(--shadow-md);
+    min-width: 195px;
+    z-index: 20;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.1s ease;
+  }
+
+  .tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tooltip-title {
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tooltip-row span:first-child {
+    color: #cbd5e1;
+  }
+
+  .tooltip-row strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tables */
+  .section-card {
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .section-head p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .btn-secondary {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-muted);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  thead th {
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th:first-child,
+  thead th.left,
+  tbody td:first-child,
+  tbody td.left {
+    text-align: left;
+  }
+
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr.rate-row {
+    cursor: pointer;
+    transition: background 0.1s ease;
+  }
+
+  tbody tr.rate-row:hover {
+    background: #f8fafc;
+  }
+
+  tbody tr.row-eq {
+    background: #fffbeb !important;
+    font-weight: 600;
+  }
+
+  tbody tr.row-eq td:first-child {
+    color: var(--amber-strong);
+  }
+
+  tbody tr.row-selected {
+    box-shadow: inset 3px 0 0 var(--text);
+    background: #f8fafc;
+  }
+
+  .tag-mini {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+
+  .tag-eq {
+    background: #fde68a;
+    color: var(--amber-strong);
+  }
+
+  .tag-sel {
+    background: var(--text);
+    color: #ffffff;
+  }
+
+  .gap-cell {
+    min-width: 110px;
+  }
+
+  .gap-bar-track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .gap-bar-mid {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #94a3b8;
+    z-index: 2;
+  }
+
+  .gap-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+  }
+
+  .pos { color: var(--emerald-dark); font-weight: 600; }
+  .neg { color: var(--indigo-dark); font-weight: 600; }
+  .neu { color: var(--amber-strong); font-weight: 700; }
+
+  /* Sensitivity Matrix */
+  .matrix-table thead th {
+    text-align: center;
+  }
+
+  .matrix-table thead th:first-child {
+    text-align: left;
+  }
+
+  .matrix-table tbody td {
+    text-align: center;
+    padding: 0;
+  }
+
+  .matrix-table tbody td:first-child {
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 700;
+    background: #f8fafc;
+    color: var(--text-secondary);
+  }
+
+  .matrix-cell-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--text);
+    cursor: pointer;
+    padding: 8px 10px;
+    transition: outline 0.1s ease, filter 0.1s ease;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .matrix-cell-btn:hover {
+    filter: brightness(0.95);
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .matrix-cell-btn.active {
+    outline: 2.5px solid var(--amber-strong);
+    outline-offset: -2.5px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .matrix-insight {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  /* Collapsible yearly table */
+  details.yearly-details summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    padding: 2px 0;
+  }
+
+  details.yearly-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary-right {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  details.yearly-details[open] .summary-right::before {
+    content: "Ocultar tabla ↑";
+  }
+
+  details.yearly-details:not([open]) .summary-right::before {
+    content: "Desplegar tabla ↓";
+  }
+
+  .yearly-body {
+    margin-top: 14px;
+  }
+
+  /* Method Note */
+  .method-card {
+    padding: 18px 20px;
+    background: #fbfcfd;
+  }
+
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .method-block h3 {
+    margin: 0 0 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .method-block p, .method-block li {
+    margin: 0;
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .formula {
+    display: block;
+    margin-top: 6px;
+    padding: 7px 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  @media (max-width: 1100px) {
+    .controls-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+    .method-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .container {
+      padding: 16px 12px 36px;
+    }
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title">
+      <h1>Comparador de Comisiones: % por Aporte vs. % sobre Fondos</h1>
+      <p>Compara el costo real de pagar un porcentaje sobre cada aporte regular contra un porcentaje anual sobre los fondos administrados, con tasa efectiva anual (TEA) y plazo variables.</p>
+    </div>
+    <div class="presets" id="presets">
+      <button type="button" class="preset-btn active" data-r="8" data-t="15" data-m="1" data-f="9" data-c="100" data-a="1.5">Estándar (8% · 15 años)</button>
+      <button type="button" class="preset-btn" data-r="8" data-t="30" data-m="1" data-f="9" data-c="100" data-a="1.5">Largo plazo (8% · 30 años)</button>
+      <button type="button" class="preset-btn" data-r="8" data-t="5" data-m="1" data-f="9" data-c="100" data-a="1.5">Corto plazo (8% · 5 años)</button>
+      <button type="button" class="preset-btn" data-r="5" data-t="20" data-m="12" data-f="9" data-c="100" data-a="1.0">Tasa real USD (5% · 20 años)</button>
+      <button type="button" class="preset-btn" data-r="35" data-t="10" data-m="12" data-f="9" data-c="100" data-a="2.0">Nominal ARS (35% · 10 años)</button>
+    </div>
+  </header>
+
+  <!-- Variables Panel -->
+  <section class="card controls-card">
+    <div class="controls-header">
+      <span class="section-label">Variables del escenario</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Frecuencia de aportes (adelantado):</span>
+        <div class="segmented" id="freqControl" role="group" aria-label="Frecuencia de aportes">
+          <button type="button" data-m="1" class="active">Anual</button>
+          <button type="button" data-m="12">Mensual</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="control-item">
+        <div class="control-top">
+          <label for="inputC">Aporte regular</label>
+          <div class="input-wrap">
+            <span class="affix">$</span>
+            <input type="number" id="inputC" min="1" step="10" value="100">
+          </div>
+        </div>
+        <input type="range" id="rangeC" min="10" max="1000" step="10" value="100">
+        <div class="control-hint"><span>$10</span><span id="hintTotalAporte">Total: $1.500</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-top">
+          <label for="inputF">Comisión por aporte</label>
+          <div class="input-wrap">
+            <input type="number" id="inputF" min="0" max="50" step="0.25" value="9">
+            <span class="affix">%</span>
+          </div>
+        </div>
+        <input type="range" id="rangeF" min="0" max="25" step="0.25" value="9">
+        <div class="control-hint"><span>0%</span><span id="hintNetAporte">Neto: $91,00 / aporte</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-top">
+          <label for="inputR">TEA bruta anual</label>
+          <div class="input-wrap">
+            <input type="number" id="inputR" min="-20" max="200" step="0.5" value="8">
+            <span class="affix">%</span>
+          </div>
+        </div>
+        <input type="range" id="rangeR" min="0" max="60" step="0.5" value="8">
+        <div class="control-hint"><span>0%</span><span>60% (libre -20% a 200%)</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-top">
+          <label for="inputT">Plazo</label>
+          <div class="input-wrap">
+            <input type="number" id="inputT" min="1" max="60" step="1" value="15">
+            <span class="affix">años</span>
+          </div>
+        </div>
+        <input type="range" id="rangeT" min="1" max="40" step="1" value="15">
+        <div class="control-hint"><span>1 año</span><span id="hintPeriods">15 aportes</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-top">
+          <label for="inputA">Costo s/ fondos destacado</label>
+          <div class="input-wrap">
+            <input type="number" id="inputA" min="0" max="50" step="0.05" value="1.5">
+            <span class="affix">%</span>
+          </div>
+        </div>
+        <input type="range" id="rangeA" min="0" max="10" step="0.05" value="1.5">
+        <div class="control-hint"><span>0%</span><span id="hintTeaNetB">TEA neta: 6,38%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Row -->
+  <section class="kpi-grid">
+    <div class="card kpi-card kpi-hero">
+      <div class="kpi-title">
+        <span>Equilibrio (a*)</span>
+        <span class="kpi-dot" style="background:var(--amber-accent);"></span>
+      </div>
+      <div class="kpi-value tabular" id="kpiEqVal">1,04%</div>
+      <div class="kpi-sub">Tasa anual sobre fondos que deja exactamente el mismo capital final que pagar <strong id="kpiEqF">9,00%</strong> por aporte.</div>
+      <div class="kpi-meta">
+        <span class="rule-pill" id="kpiEqRule">&lt; 1,04% gana % s/ fondos · &gt; 1,04% gana % por aporte</span>
+      </div>
+    </div>
+
+    <div class="card kpi-card" id="kpiVerdictCard">
+      <div class="kpi-title">
+        <span>Veredicto (<span id="kpiVerdictRate">1,50%</span> anual)</span>
+        <span id="kpiVerdictBadge" class="badge badge-indigo">Gana % por aporte</span>
+      </div>
+      <div class="kpi-value tabular" id="kpiDiffVal">$0,00</div>
+      <div class="kpi-sub" id="kpiDiffSub">Diferencia al final del año 15.</div>
+      <div class="kpi-meta">
+        <div class="kpi-meta-row"><span>Brecha relativa</span><strong class="tabular" id="kpiDiffPct">0,00%</strong></div>
+        <div class="kpi-meta-row"><span>Año de cruce (A supera a B)</span><strong class="tabular" id="kpiCrossYear">—</strong></div>
+      </div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-title">
+        <span>Esquema A · Comisión por aporte</span>
+        <span class="kpi-dot" style="background:var(--indigo);"></span>
+      </div>
+      <div class="kpi-value tabular" id="kpiFVA">$0,00</div>
+      <div class="kpi-sub">Capital final neto descontando <strong id="kpiASubF">9,00%</strong> en cada aporte.</div>
+      <div class="kpi-meta">
+        <div class="kpi-meta-row"><span>TEA neta equivalente</span><strong class="tabular" id="kpiTeaNetA">0,00%</strong></div>
+        <div class="kpi-meta-row"><span>Comisiones nominales</span><strong class="tabular" id="kpiCommA">$0,00</strong></div>
+        <div class="kpi-meta-row"><span>Impacto total vs. bruto</span><strong class="tabular" id="kpiDragA">$0,00</strong></div>
+      </div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-title">
+        <span>Esquema B · % sobre fondos (<span id="kpiBRate">1,50%</span>)</span>
+        <span class="kpi-dot" style="background:var(--emerald);"></span>
+      </div>
+      <div class="kpi-value tabular" id="kpiFVB">$0,00</div>
+      <div class="kpi-sub">Capital final neto cobrando <strong id="kpiBSubA">1,50%</strong> anual efectivo sobre el fondo.</div>
+      <div class="kpi-meta">
+        <div class="kpi-meta-row"><span>TEA neta equivalente</span><strong class="tabular" id="kpiTeaNetB">0,00%</strong></div>
+        <div class="kpi-meta-row"><span>Comisiones nominales</span><strong class="tabular" id="kpiCommB">$0,00</strong></div>
+        <div class="kpi-meta-row"><span>Impacto total vs. bruto</span><strong class="tabular" id="kpiDragB">$0,00</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="charts-grid">
+    <div class="card chart-card">
+      <div class="chart-header">
+        <div>
+          <h2>Capital final según % anual sobre fondos</h2>
+          <p>Donde la curva verde cae debajo de la línea punteada, conviene pagar comisión por aporte.</p>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>% sobre fondos (Esquema B)</span>
+        <span class="legend-item"><span class="legend-swatch dashed-indigo"></span><span id="legendA1">% por aporte (Esquema A)</span></span>
+        <span class="legend-item"><span class="kpi-dot" style="background:var(--amber-accent);"></span>Equilibrio a*</span>
+        <span class="legend-item"><span class="kpi-dot" style="background:var(--text);"></span>Tasa destacada</span>
+      </div>
+      <div class="svg-wrap" id="chartFeeWrap">
+        <svg id="chartFee" viewBox="0 0 600 310" aria-label="Gráfico de capital final según tasa anual sobre fondos"></svg>
+        <div class="tooltip" id="tooltipFee"></div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-header">
+        <div>
+          <h2>Evolución acumulada año a año</h2>
+          <p>Compara el crecimiento del saldo neto con la tasa destacada (<span id="evoSubA">1,50%</span> anual).</p>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch dashed"></span>Bruto sin comisiones</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--indigo);"></span>Esquema A (por aporte)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>Esquema B (sobre fondos)</span>
+      </div>
+      <div class="svg-wrap" id="chartEvoWrap">
+        <svg id="chartEvo" viewBox="0 0 600 310" aria-label="Gráfico de evolución acumulada año a año"></svg>
+        <div class="tooltip" id="tooltipEvo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparative Rates Table -->
+  <section class="card section-card">
+    <div class="section-head">
+      <div>
+        <h2>Quién gana y quién pierde a diferentes tasas sobre fondos</h2>
+        <p>Hacé clic en cualquier fila para seleccionar esa tasa y actualizar las tarjetas y el gráfico de evolución.</p>
+      </div>
+      <button type="button" class="btn-secondary" id="btnExportCsv">Exportar CSV</button>
+    </div>
+    <div class="table-scroll">
+      <table id="ratesTable">
+        <thead>
+          <tr>
+            <th>Costo s/ fondos</th>
+            <th>TEA neta</th>
+            <th>Fondo final (B)</th>
+            <th>Dif. vs aporte ($)</th>
+            <th>Dif. (%)</th>
+            <th class="left">Brecha visual</th>
+            <th>Comis. nominales</th>
+            <th class="left">Quién gana / Quién pierde</th>
+          </tr>
+        </thead>
+        <tbody id="ratesTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Sensitivity Matrix -->
+  <section class="card section-card">
+    <div class="section-head">
+      <div>
+        <h2>Matriz de equilibrio (a*): Plazo × TEA bruta</h2>
+        <p>Cada celda muestra el % anual sobre fondos equivalente a pagar <strong id="matrixFLabel">9,00%</strong> sobre cada aporte. Hacé clic para cargar ese escenario.</p>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="matrix-table" id="matrixTable">
+        <thead>
+          <tr id="matrixHeadRow"></tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+    <div class="matrix-insight" id="matrixInsight"></div>
+  </section>
+
+  <!-- Collapsible Year-by-Year Table -->
+  <section class="card section-card">
+    <details class="yearly-details" id="yearlyDetails">
+      <summary>
+        <span>Evolución detallada año a año (tasa destacada: <span id="yearlySubA">1,50%</span> anual)</span>
+        <span class="summary-right"></span>
+      </summary>
+      <div class="yearly-body">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Aporte acum.</th>
+                <th>Saldo bruto</th>
+                <th>Esquema A (aporte)</th>
+                <th>Esquema B (fondos)</th>
+                <th>Dif. (B − A)</th>
+                <th>Comis. acum. A</th>
+                <th>Comis. acum. B</th>
+                <th class="left">Ganador</th>
+              </tr>
+            </thead>
+            <tbody id="yearlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Methodological Note -->
+  <section class="card method-card">
+    <span class="section-label">Nota metodológica y fórmulas</span>
+    <div class="method-grid">
+      <div class="method-block">
+        <h3>1. Esquema A · Comisión sobre cada aporte</h3>
+        <p>Cada aporte regular <code>C</code> se realiza al inicio del período (adelantado) y sufre un descuento proporcional <code>f</code> antes de capitalizarse a la tasa efectiva por período.</p>
+        <code class="formula">g₀ = (1 + TEA)^(1/m),  N = m · T<br>FV_A = C · (1 − f) · ∑_{k=1..N} g₀^k</code>
+      </div>
+      <div class="method-block">
+        <h3>2. Esquema B · Comisión sobre fondos</h3>
+        <p>El aporte entra completo (100%) y al cierre de cada período se descuenta la tasa efectiva equivalente <code>a_m = 1 − (1 − a)^(1/m)</code> sobre el saldo acumulado (modelo multiplicativo exacto).</p>
+        <code class="formula">g_net(a) = ((1 + TEA) · (1 − a))^(1/m)<br>FV_B(a) = C · ∑_{k=1..N} g_net(a)^k</code>
+      </div>
+      <div class="method-block">
+        <h3>3. Comisiones nominales vs. impacto compuesto</h3>
+        <p>La suma nominal de pesos descontados en comisiones es menor que la diferencia total contra el escenario bruto (<code>FV₀ − FV</code>), porque cada peso cobrado deja de generar interés compuesto hasta el año <code>T</code>. El equilibrio <code>a*</code> resuelve <code>FV_B(a*) = FV_A</code> por bisección.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Pure Financial Model ---
+  function futureValueFactor(g, N) {
+    if (N <= 0) return 0;
+    const d = g - 1;
+    if (Math.abs(d) < 1e-8) {
+      return N * (1 + d * (N + 1) / 2 + d * d * (N + 1) * (N - 1) / 6);
+    }
+    return g * (Math.pow(g, N) - 1) / d;
+  }
+
+  function calcFV0(C, r, T, m) {
+    const N = m * T;
+    const g0 = Math.pow(1 + r, 1 / m);
+    return C * futureValueFactor(g0, N);
+  }
+
+  function calcFVA(C, f, r, T, m) {
+    return (1 - f) * calcFV0(C, r, T, m);
+  }
+
+  function calcFVB(C, r, a, T, m) {
+    const N = m * T;
+    const gNet = Math.pow((1 + r) * (1 - a), 1 / m);
+    return C * futureValueFactor(gNet, N);
+  }
+
+  function solveEquilibriumA(f, r, T, m) {
+    if (f <= 0) return 0;
+    if (f >= 1) return 1;
+    const target = calcFVA(1, f, r, T, m);
+    let lo = 0;
+    let hi = 1 - 1e-12;
+    for (let i = 0; i < 80; i++) {
+      const mid = 0.5 * (lo + hi);
+      const val = calcFVB(1, r, mid, T, m);
+      if (val > target) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function solveTeaNetA(f, r, T, m) {
+    if (f <= 0) return r;
+    const N = m * T;
+    const target = calcFVA(1, f, r, T, m);
+    // Find factor g_irr such that futureValueFactor(g_irr, N) = target
+    let lo = 1e-6;
+    let hi = Math.max(2, Math.pow(1 + Math.max(r, 0), 1 / m) * 1.1);
+    while (futureValueFactor(hi, N) < target && hi < 100) {
+      hi *= 1.5;
+    }
+    for (let i = 0; i < 80; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (futureValueFactor(mid, N) < target) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    const gIrr = 0.5 * (lo + hi);
+    return Math.pow(gIrr, m) - 1;
+  }
+
+  function simulateYearly(C, f, r, a, T, m) {
+    const N = m * T;
+    const g0 = Math.pow(1 + r, 1 / m);
+    const aM = 1 - Math.pow(1 - a, 1 / m);
+
+    let gross = 0;
+    let valA = 0;
+    let valB = 0;
+    let commA = 0;
+    let commB = 0;
+    let contrib = 0;
+
+    const rows = [];
+    let crossYear = null;
+
+    for (let t = 1; t <= N; t++) {
+      contrib += C;
+      gross = (gross + C) * g0;
+      valA = (valA + C * (1 - f)) * g0;
+      commA += C * f;
+
+      const beforeFeeB = (valB + C) * g0;
+      const feeB = beforeFeeB * aM;
+      valB = beforeFeeB - feeB;
+      commB += feeB;
+
+      if (t % m === 0) {
+        const year = t / m;
+        const diff = valB - valA;
+        if (crossYear === null && valA > valB + 1e-9) {
+          crossYear = year;
+        }
+        rows.push({
+          year,
+          contrib,
+          gross,
+          valA,
+          valB,
+          diff,
+          commA,
+          commB,
+          winner: Math.abs(diff) <= 1e-7 * Math.max(1, valA) ? 'tie' : (diff > 0 ? 'B' : 'A')
+        });
+      }
+    }
+
+    return { rows, crossYear, gross, valA, valB, commA, commB };
+  }
+
+  // --- Formatting Helpers ---
+  const nfMoney2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nfMoney0 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const nfPct2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function fmtMoney(v) {
+    const abs = Math.abs(v);
+    const sign = v < -0.005 ? '−' : '';
+    if (abs >= 100000) return `${sign}$${nfMoney0.format(abs)}`;
+    return `${sign}$${nfMoney2.format(abs)}`;
+  }
+
+  function fmtMoneyCompact(v) {
+    const abs = Math.abs(v);
+    const sign = v < 0 ? '−' : '';
+    if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1).replace('.', ',')}M`;
+    if (abs >= 1e4) return `${sign}$${(abs / 1e3).toFixed(1).replace('.', ',')}k`;
+    return `${sign}$${nfMoney0.format(abs)}`;
+  }
+
+  function fmtPct(prop, digits = 2) {
+    return `${(prop * 100).toFixed(digits).replace('.', ',')}%`;
+  }
+
+  function fmtSignedPct(prop) {
+    const sign = prop > 0.00005 ? '+' : (prop < -0.00005 ? '−' : '');
+    return `${sign}${Math.abs(prop * 100).toFixed(2).replace('.', ',')}%`;
+  }
+
+  function fmtSignedMoney(v) {
+    if (Math.abs(v) < 0.005) return '$0,00';
+    return v > 0 ? `+${fmtMoney(v)}` : fmtMoney(v);
+  }
+
+  // --- State ---
+  const state = {
+    C: 100,
+    m: 1,
+    f: 0.09,
+    r: 0.08,
+    T: 15,
+    aSelected: 0.015
+  };
+
+  let lastTableData = [];
+
+  // --- DOM Elements ---
+  const el = (id) => document.getElementById(id);
+
+  const controls = {
+    C: { num: el('inputC'), range: el('rangeC'), scale: 1, min: 1, max: 1000000 },
+    f: { num: el('inputF'), range: el('rangeF'), scale: 0.01, min: 0, max: 50 },
+    r: { num: el('inputR'), range: el('rangeR'), scale: 0.01, min: -20, max: 200 },
+    T: { num: el('inputT'), range: el('rangeT'), scale: 1, min: 1, max: 60 },
+    aSelected: { num: el('inputA'), range: el('rangeA'), scale: 0.01, min: 0, max: 50 }
+  };
+
+  function syncInputsFromState() {
+    controls.C.num.value = state.C;
+    controls.C.range.value = Math.min(Number(controls.C.range.max), Math.max(Number(controls.C.range.min), state.C));
+
+    controls.f.num.value = +(state.f * 100).toFixed(2);
+    controls.f.range.value = Math.min(Number(controls.f.range.max), +(state.f * 100).toFixed(2));
+
+    controls.r.num.value = +(state.r * 100).toFixed(2);
+    controls.r.range.value = Math.min(Number(controls.r.range.max), Math.max(Number(controls.r.range.min), +(state.r * 100).toFixed(2)));
+
+    controls.T.num.value = state.T;
+    controls.T.range.value = Math.min(Number(controls.T.range.max), state.T);
+
+    controls.aSelected.num.value = +(state.aSelected * 100).toFixed(2);
+    controls.aSelected.range.value = Math.min(Number(controls.aSelected.range.max), +(state.aSelected * 100).toFixed(2));
+
+    document.querySelectorAll('#freqControl button').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.m) === state.m);
+    });
+  }
+
+  function clearActivePreset() {
+    document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  // Bind control pairs
+  Object.entries(controls).forEach(([key, pair]) => {
+    pair.range.addEventListener('input', () => {
+      const raw = Number(pair.range.value);
+      state[key] = key === 'T' ? Math.round(raw) : raw * pair.scale;
+      pair.num.value = +(raw).toFixed(key === 'C' || key === 'T' ? 0 : 2);
+      clearActivePreset();
+      render();
+    });
+
+    pair.num.addEventListener('input', () => {
+      const parsed = parseFloat(pair.num.value);
+      if (Number.isNaN(parsed)) return;
+      const clamped = Math.min(pair.max, Math.max(pair.min, parsed));
+      state[key] = key === 'T' ? Math.max(1, Math.round(clamped)) : clamped * pair.scale;
+      const rMin = Number(pair.range.min);
+      const rMax = Number(pair.range.max);
+      pair.range.value = Math.min(rMax, Math.max(rMin, clamped));
+      clearActivePreset();
+      render();
+    });
+  });
+
+  // Frequency toggle
+  document.querySelectorAll('#freqControl button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.m = Number(btn.dataset.m);
+      clearActivePreset();
+      syncInputsFromState();
+      render();
+    });
+  });
+
+  // Presets
+  document.querySelectorAll('#presets .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.r = Number(btn.dataset.r) / 100;
+      state.T = Number(btn.dataset.t);
+      state.m = Number(btn.dataset.m);
+      state.f = Number(btn.dataset.f) / 100;
+      state.C = Number(btn.dataset.c);
+      state.aSelected = Number(btn.dataset.a) / 100;
+      document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncInputsFromState();
+      render();
+    });
+  });
+
+  // --- SVG Helpers ---
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function renderChartFee(aStar, fvA) {
+    const svg = el('chartFee');
+    const tooltip = el('tooltipFee');
+    svg.innerHTML = '';
+
+    const W = 600, H = 310;
+    const pad = { top: 24, right: 20, bottom: 42, left: 66 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+
+    const aMax = Math.min(0.45, Math.max(0.05, Math.ceil(Math.max(aStar * 2.2, state.aSelected * 1.25) * 100) / 100));
+    const samples = 90;
+    const pts = [];
+    let yMax = fvA * 1.05;
+    let yMin = Infinity;
+
+    for (let i = 0; i <= samples; i++) {
+      const a = (i / samples) * aMax;
+      const val = calcFVB(state.C, state.r, a, state.T, state.m);
+      pts.push({ a, val });
+      if (val > yMax) yMax = val;
+      if (val < yMin) yMin = val;
+    }
+
+    yMin = Math.max(0, Math.min(yMin, fvA) * 0.92);
+    yMax = yMax * 1.06;
+    if (yMax <= yMin) yMax = yMin + 1;
+
+    const sx = (a) => pad.left + (a / aMax) * pw;
+    const sy = (v) => pad.top + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+    // Shaded zones around aStar
+    const eqClamped = Math.min(aMax, Math.max(0, aStar));
+    const xEq = sx(eqClamped);
+    svg.appendChild(svgEl('rect', {
+      x: pad.left, y: pad.top, width: Math.max(0, xEq - pad.left), height: ph,
+      fill: '#ecfdf5', opacity: 0.72
+    }));
+    svg.appendChild(svgEl('rect', {
+      x: xEq, y: pad.top, width: Math.max(0, pad.left + pw - xEq), height: ph,
+      fill: '#eef2ff', opacity: 0.65
+    }));
+
+    // Zone labels
+    if (xEq - pad.left > 75) {
+      const tLeft = svgEl('text', {
+        x: pad.left + (xEq - pad.left) / 2, y: pad.top + 14,
+        'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#047857'
+      });
+      tLeft.textContent = 'Gana % s/ fondos';
+      svg.appendChild(tLeft);
+    }
+    if (pad.left + pw - xEq > 80) {
+      const tRight = svgEl('text', {
+        x: xEq + (pad.left + pw - xEq) / 2, y: pad.top + 14,
+        'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#3730a3'
+      });
+      tRight.textContent = 'Gana % por aporte';
+      svg.appendChild(tRight);
+    }
+
+    // Horizontal gridlines & Y ticks
+    const yTicks = 5;
+    for (let i = 0; i <= yTicks; i++) {
+      const v = yMin + (i / yTicks) * (yMax - yMin);
+      const y = sy(v);
+      svg.appendChild(svgEl('line', {
+        x1: pad.left, x2: pad.left + pw, y1: y, y2: y,
+        stroke: '#e2e8f0', 'stroke-width': 1
+      }));
+      const lbl = svgEl('text', {
+        x: pad.left - 8, y: y + 4,
+        'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b'
+      });
+      lbl.textContent = fmtMoneyCompact(v);
+      svg.appendChild(lbl);
+    }
+
+    // X ticks
+    const xTicks = 5;
+    for (let i = 0; i <= xTicks; i++) {
+      const a = (i / xTicks) * aMax;
+      const x = sx(a);
+      svg.appendChild(svgEl('line', {
+        x1: x, x2: x, y1: pad.top + ph, y2: pad.top + ph + 4,
+        stroke: '#cbd5e1', 'stroke-width': 1
+      }));
+      const lbl = svgEl('text', {
+        x, y: pad.top + ph + 18,
+        'text-anchor': 'middle', 'font-size': 10.5, fill: '#64748b'
+      });
+      lbl.textContent = `${(a * 100).toFixed(1).replace('.', ',')}%`;
+      svg.appendChild(lbl);
+    }
+
+    const xAxisTitle = svgEl('text', {
+      x: pad.left + pw / 2, y: H - 6,
+      'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: '#475569'
+    });
+    xAxisTitle.textContent = 'Costo anual sobre fondos administrados (%)';
+    svg.appendChild(xAxisTitle);
+
+    // Axes frame
+    svg.appendChild(svgEl('line', {
+      x1: pad.left, x2: pad.left, y1: pad.top, y2: pad.top + ph,
+      stroke: '#cbd5e1', 'stroke-width': 1.2
+    }));
+    svg.appendChild(svgEl('line', {
+      x1: pad.left, x2: pad.left + pw, y1: pad.top + ph, y2: pad.top + ph,
+      stroke: '#cbd5e1', 'stroke-width': 1.2
+    }));
+
+    // Scheme A horizontal dashed line
+    const yA = sy(fvA);
+    svg.appendChild(svgEl('line', {
+      x1: pad.left, x2: pad.left + pw, y1: yA, y2: yA,
+      stroke: '#4338ca', 'stroke-width': 2.2, 'stroke-dasharray': '6 4'
+    }));
+
+    // Scheme B curve
+    const pathD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${sx(p.a).toFixed(2)},${sy(p.val).toFixed(2)}`).join(' ');
+    svg.appendChild(svgEl('path', {
+      d: pathD, fill: 'none', stroke: '#059669', 'stroke-width': 2.8, 'stroke-linejoin': 'round'
+    }));
+
+    // Equilibrium marker
+    if (aStar >= 0 && aStar <= aMax) {
+      svg.appendChild(svgEl('line', {
+        x1: xEq, x2: xEq, y1: pad.top, y2: pad.top + ph,
+        stroke: '#b45309', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: xEq, cy: yA, r: 6, fill: '#b45309', stroke: '#ffffff', 'stroke-width': 2
+      }));
+      const lblAnchor = xEq > pad.left + pw - 95 ? 'end' : 'start';
+      const lblX = lblAnchor === 'end' ? xEq - 9 : xEq + 9;
+      const eqLbl = svgEl('text', {
+        x: lblX, y: Math.max(pad.top + 30, yA - 10),
+        'text-anchor': lblAnchor, 'font-size': 11, 'font-weight': 700, fill: '#92400e'
+      });
+      eqLbl.textContent = `a* = ${fmtPct(aStar)}`;
+      svg.appendChild(eqLbl);
+    }
+
+    // Selected a marker
+    if (state.aSelected >= 0 && state.aSelected <= aMax) {
+      const fvSel = calcFVB(state.C, state.r, state.aSelected, state.T, state.m);
+      svg.appendChild(svgEl('circle', {
+        cx: sx(state.aSelected), cy: sy(fvSel), r: 5.5,
+        fill: '#0f172a', stroke: '#ffffff', 'stroke-width': 2
+      }));
+    }
+
+    // Hover guide & interactive overlay
+    const hoverLine = svgEl('line', {
+      x1: 0, x2: 0, y1: pad.top, y2: pad.top + ph,
+      stroke: '#334155', 'stroke-width': 1, 'stroke-dasharray': '2 2', visibility: 'hidden'
+    });
+    const hoverDot = svgEl('circle', {
+      cx: 0, cy: 0, r: 4.5, fill: '#059669', stroke: '#fff', 'stroke-width': 1.5, visibility: 'hidden'
+    });
+    svg.appendChild(hoverLine);
+    svg.appendChild(hoverDot);
+
+    const overlay = svgEl('rect', {
+      x: pad.left, y: pad.top, width: pw, height: ph,
+      fill: 'transparent', style: 'cursor:crosshair;'
+    });
+    svg.appendChild(overlay);
+
+    overlay.addEventListener('mousemove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((ev.clientX - rect.left) / rect.width) * W;
+      const ratio = Math.min(1, Math.max(0, (svgX - pad.left) / pw));
+      const a = ratio * aMax;
+      const valB = calcFVB(state.C, state.r, a, state.T, state.m);
+      const diff = valB - fvA;
+      const diffPct = fvA > 0 ? diff / fvA : 0;
+      const winnerText = Math.abs(diff) < 1e-6 * Math.max(1, fvA)
+        ? 'Empate (Equilibrio)'
+        : (diff > 0 ? 'Gana % sobre fondos' : 'Gana % por aporte');
+
+      const cx = sx(a);
+      const cy = sy(valB);
+      hoverLine.setAttribute('x1', cx);
+      hoverLine.setAttribute('x2', cx);
+      hoverLine.setAttribute('visibility', 'visible');
+      hoverDot.setAttribute('cx', cx);
+      hoverDot.setAttribute('cy', cy);
+      hoverDot.setAttribute('visibility', 'visible');
+
+      tooltip.innerHTML = `
+        <div class="tooltip-title">Costo s/ fondos: ${fmtPct(a)} anual</div>
+        <div class="tooltip-row"><span>Esquema B (fondos)</span><strong>${fmtMoney(valB)}</strong></div>
+        <div class="tooltip-row"><span>Esquema A (aporte)</span><strong>${fmtMoney(fvA)}</strong></div>
+        <div class="tooltip-row"><span>Diferencia (B − A)</span><strong>${fmtSignedMoney(diff)} (${fmtSignedPct(diffPct)})</strong></div>
+        <div class="tooltip-row" style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.14);"><span>Resultado</span><strong>${winnerText}</strong></div>
+      `;
+      tooltip.classList.add('visible');
+
+      const wrapRect = el('chartFeeWrap').getBoundingClientRect();
+      let left = ev.clientX - wrapRect.left + 14;
+      let top = ev.clientY - wrapRect.top - 10;
+      if (left + 215 > wrapRect.width) left = ev.clientX - wrapRect.left - 215;
+      if (top + 130 > wrapRect.height) top = wrapRect.height - 135;
+      tooltip.style.left = `${Math.max(4, left)}px`;
+      tooltip.style.top = `${Math.max(4, top)}px`;
+    });
+
+    overlay.addEventListener('mouseleave', () => {
+      hoverLine.setAttribute('visibility', 'hidden');
+      hoverDot.setAttribute('visibility', 'hidden');
+      tooltip.classList.remove('visible');
+    });
+  }
+
+  function renderChartEvo(sim) {
+    const svg = el('chartEvo');
+    const tooltip = el('tooltipEvo');
+    svg.innerHTML = '';
+
+    const W = 600, H = 310;
+    const pad = { top: 24, right: 20, bottom: 42, left: 66 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+
+    const data = [{ year: 0, contrib: 0, gross: 0, valA: 0, valB: 0, diff: 0 }, ...sim.rows];
+    const T = state.T;
+    let yMax = 0;
+    for (const d of data) {
+      yMax = Math.max(yMax, d.gross, d.valA, d.valB);
+    }
+    yMax = Math.max(yMax * 1.08, 1);
+
+    const sx = (y) => pad.left + (y / T) * pw;
+    const sy = (v) => pad.top + (1 - v / yMax) * ph;
+
+    // Grid & Y ticks
+    const yTicks = 5;
+    for (let i = 0; i <= yTicks; i++) {
+      const v = (i / yTicks) * yMax;
+      const y = sy(v);
+      svg.appendChild(svgEl('line', {
+        x1: pad.left, x2: pad.left + pw, y1: y, y2: y,
+        stroke: '#e2e8f0', 'stroke-width': 1
+      }));
+      const lbl = svgEl('text', {
+        x: pad.left - 8, y: y + 4,
+        'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b'
+      });
+      lbl.textContent = fmtMoneyCompact(v);
+      svg.appendChild(lbl);
+    }
+
+    // X ticks
+    const step = T <= 10 ? 1 : (T <= 20 ? 2 : (T <= 40 ? 5 : 10));
+    for (let y = 0; y <= T; y += step) {
+      const x = sx(y);
+      svg.appendChild(svgEl('line', {
+        x1: x, x2: x, y1: pad.top + ph, y2: pad.top + ph + 4,
+        stroke: '#cbd5e1', 'stroke-width': 1
+      }));
+      const lbl = svgEl('text', {
+        x, y: pad.top + ph + 18,
+        'text-anchor': 'middle', 'font-size': 10.5, fill: '#64748b'
+      });
+      lbl.textContent = String(y);
+      svg.appendChild(lbl);
+    }
+
+    const xAxisTitle = svgEl('text', {
+      x: pad.left + pw / 2, y: H - 6,
+      'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: '#475569'
+    });
+    xAxisTitle.textContent = 'Años transcurridos';
+    svg.appendChild(xAxisTitle);
+
+    // Axes
+    svg.appendChild(svgEl('line', {
+      x1: pad.left, x2: pad.left, y1: pad.top, y2: pad.top + ph,
+      stroke: '#cbd5e1', 'stroke-width': 1.2
+    }));
+    svg.appendChild(svgEl('line', {
+      x1: pad.left, x2: pad.left + pw, y1: pad.top + ph, y2: pad.top + ph,
+      stroke: '#cbd5e1', 'stroke-width': 1.2
+    }));
+
+    const mkPath = (field) => data.map((d, i) => `${i === 0 ? 'M' : 'L'}${sx(d.year).toFixed(2)},${sy(d[field]).toFixed(2)}`).join(' ');
+
+    svg.appendChild(svgEl('path', {
+      d: mkPath('gross'), fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '5 4'
+    }));
+    svg.appendChild(svgEl('path', {
+      d: mkPath('valA'), fill: 'none', stroke: '#4338ca', 'stroke-width': 2.5, 'stroke-linejoin': 'round'
+    }));
+    svg.appendChild(svgEl('path', {
+      d: mkPath('valB'), fill: 'none', stroke: '#059669', 'stroke-width': 2.5, 'stroke-linejoin': 'round'
+    }));
+
+    // Crossover marker
+    if (sim.crossYear !== null) {
+      const row = sim.rows[sim.crossYear - 1];
+      const cx = sx(row.year);
+      const cy = sy(row.valA);
+      svg.appendChild(svgEl('line', {
+        x1: cx, x2: cx, y1: pad.top, y2: pad.top + ph,
+        stroke: '#b45309', 'stroke-width': 1.1, 'stroke-dasharray': '3 3'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx, cy, r: 5, fill: '#b45309', stroke: '#ffffff', 'stroke-width': 2
+      }));
+      const anchor = cx > pad.left + pw - 95 ? 'end' : 'start';
+      const tx = anchor === 'end' ? cx - 8 : cx + 8;
+      const lbl = svgEl('text', {
+        x: tx, y: pad.top + 14,
+        'text-anchor': anchor, 'font-size': 10.5, 'font-weight': 700, fill: '#92400e'
+      });
+      lbl.textContent = `Cruce: año ${row.year}`;
+      svg.appendChild(lbl);
+    }
+
+    // Hover guides
+    const hoverLine = svgEl('line', {
+      x1: 0, x2: 0, y1: pad.top, y2: pad.top + ph,
+      stroke: '#334155', 'stroke-width': 1, 'stroke-dasharray': '2 2', visibility: 'hidden'
+    });
+    const dotA = svgEl('circle', { cx: 0, cy: 0, r: 4, fill: '#4338ca', stroke: '#fff', 'stroke-width': 1.5, visibility: 'hidden' });
+    const dotB = svgEl('circle', { cx: 0, cy: 0, r: 4, fill: '#059669', stroke: '#fff', 'stroke-width': 1.5, visibility: 'hidden' });
+    svg.appendChild(hoverLine);
+    svg.appendChild(dotA);
+    svg.appendChild(dotB);
+
+    const overlay = svgEl('rect', {
+      x: pad.left, y: pad.top, width: pw, height: ph,
+      fill: 'transparent', style: 'cursor:crosshair;'
+    });
+    svg.appendChild(overlay);
+
+    overlay.addEventListener('mousemove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((ev.clientX - rect.left) / rect.width) * W;
+      const ratio = Math.min(1, Math.max(0, (svgX - pad.left) / pw));
+      const idx = Math.round(ratio * T);
+      const d = data[idx];
+      if (!d) return;
+
+      const cx = sx(d.year);
+      hoverLine.setAttribute('x1', cx);
+      hoverLine.setAttribute('x2', cx);
+      hoverLine.setAttribute('visibility', 'visible');
+      dotA.setAttribute('cx', cx);
+      dotA.setAttribute('cy', sy(d.valA));
+      dotA.setAttribute('visibility', 'visible');
+      dotB.setAttribute('cx', cx);
+      dotB.setAttribute('cy', sy(d.valB));
+      dotB.setAttribute('visibility', 'visible');
+
+      const diff = d.valB - d.valA;
+      const winner = d.year === 0 ? 'Inicio' : (Math.abs(diff) < 1e-6 * Math.max(1, d.valA) ? 'Empate' : (diff > 0 ? 'Gana % s/ fondos' : 'Gana % por aporte'));
+
+      tooltip.innerHTML = `
+        <div class="tooltip-title">Año ${d.year} · Aporte acum.: ${fmtMoney(d.contrib)}</div>
+        <div class="tooltip-row"><span>Bruto (sin comis.)</span><strong>${fmtMoney(d.gross)}</strong></div>
+        <div class="tooltip-row"><span>Esquema A (aporte)</span><strong>${fmtMoney(d.valA)}</strong></div>
+        <div class="tooltip-row"><span>Esquema B (${fmtPct(state.aSelected)})</span><strong>${fmtMoney(d.valB)}</strong></div>
+        <div class="tooltip-row" style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.14);"><span>Dif. (B − A)</span><strong>${fmtSignedMoney(diff)} · ${winner}</strong></div>
+      `;
+      tooltip.classList.add('visible');
+
+      const wrapRect = el('chartEvoWrap').getBoundingClientRect();
+      let left = ev.clientX - wrapRect.left + 14;
+      let top = ev.clientY - wrapRect.top - 10;
+      if (left + 230 > wrapRect.width) left = ev.clientX - wrapRect.left - 230;
+      if (top + 140 > wrapRect.height) top = wrapRect.height - 145;
+      tooltip.style.left = `${Math.max(4, left)}px`;
+      tooltip.style.top = `${Math.max(4, top)}px`;
+    });
+
+    overlay.addEventListener('mouseleave', () => {
+      hoverLine.setAttribute('visibility', 'hidden');
+      dotA.setAttribute('visibility', 'hidden');
+      dotB.setAttribute('visibility', 'hidden');
+      tooltip.classList.remove('visible');
+    });
+  }
+
+  // --- Rates Table ---
+  function renderRatesTable(aStar, fvA) {
+    const tbody = el('ratesTableBody');
+    const base = [0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 2.00, 2.50, 3.00, 4.00, 5.00];
+    if (aStar > 0.04) {
+      base.push(6.00, 7.50, 9.00, 12.00);
+    }
+    if (aStar > 0.11) {
+      base.push(15.00, 20.00, 25.00);
+    }
+
+    const entries = base.map(p => ({ a: p / 100, isEq: false, isSel: false }));
+    entries.push({ a: aStar, isEq: true, isSel: false });
+
+    const hasSel = entries.some(e => Math.abs(e.a - state.aSelected) < 1e-5);
+    if (!hasSel) {
+      entries.push({ a: state.aSelected, isEq: false, isSel: true });
+    } else {
+      entries.forEach(e => {
+        if (Math.abs(e.a - state.aSelected) < 1e-5) e.isSel = true;
+      });
+    }
+
+    // Deduplicate equilibrium if extremely close to a grid rate
+    entries.sort((x, y) => x.a - y.a);
+    const dedup = [];
+    for (const e of entries) {
+      const prev = dedup[dedup.length - 1];
+      if (prev && Math.abs(prev.a - e.a) < 1e-5) {
+        prev.isEq = prev.isEq || e.isEq;
+        prev.isSel = prev.isSel || e.isSel;
+      } else {
+        dedup.push(e);
+      }
+    }
+
+    const rows = dedup.map(item => {
+      const sim = simulateYearly(state.C, state.f, state.r, item.a, state.T, state.m);
+      const fvB = sim.valB;
+      const diff = item.isEq ? 0 : (fvB - fvA);
+      const diffPct = fvA > 0 ? diff / fvA : 0;
+      const teaNetB = (1 + state.r) * (1 - item.a) - 1;
+      return {
+        ...item,
+        teaNetB,
+        fvB,
+        diff,
+        diffPct,
+        commB: sim.commB
+      };
+    });
+
+    lastTableData = rows;
+    const maxAbsPct = Math.max(0.05, ...rows.map(r => Math.abs(r.diffPct)));
+
+    tbody.innerHTML = '';
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.className = 'rate-row' + (row.isEq ? ' row-eq' : '') + (row.isSel ? ' row-selected' : '');
+      tr.dataset.rate = String(row.a);
+
+      const tags = (row.isEq ? '<span class="tag-mini tag-eq">Equilibrio</span>' : '')
+                 + (row.isSel ? '<span class="tag-mini tag-sel">Activa</span>' : '');
+
+      let badgeHtml;
+      let diffClass = 'neu';
+      if (row.isEq || Math.abs(row.diff) <= 1e-7 * Math.max(1, fvA)) {
+        badgeHtml = '<span class="badge badge-amber">Empate · Indiferente</span>';
+        diffClass = 'neu';
+      } else if (row.diff > 0) {
+        badgeHtml = '<span class="badge badge-emerald">Gana % s/ fondos · Pierde aporte</span>';
+        diffClass = 'pos';
+      } else {
+        badgeHtml = '<span class="badge badge-indigo">Gana % por aporte · Pierde fondos</span>';
+        diffClass = 'neg';
+      }
+
+      const barPct = Math.min(48, (Math.abs(row.diffPct) / maxAbsPct) * 48);
+      const barStyle = row.diff >= 0
+        ? `left:50%;width:${barPct.toFixed(1)}%;background:var(--emerald);`
+        : `right:50%;width:${barPct.toFixed(1)}%;background:var(--indigo);`;
+
+      tr.innerHTML = `
+        <td>${fmtPct(row.a)}${tags}</td>
+        <td>${fmtPct(row.teaNetB)}</td>
+        <td>${fmtMoney(row.fvB)}</td>
+        <td class="${diffClass}">${row.isEq ? '$0,00' : fmtSignedMoney(row.diff)}</td>
+        <td class="${diffClass}">${row.isEq ? '0,00%' : fmtSignedPct(row.diffPct)}</td>
+        <td class="left gap-cell">
+          <div class="gap-bar-track">
+            <div class="gap-bar-mid"></div>
+            <div class="gap-bar-fill" style="${barStyle}"></div>
+          </div>
+        </td>
+        <td>${fmtMoney(row.commB)}</td>
+        <td class="left">${badgeHtml}</td>
+      `;
+
+      tr.addEventListener('click', () => {
+        state.aSelected = row.a;
+        syncInputsFromState();
+        render();
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- Sensitivity Matrix ---
+  function renderMatrix() {
+    const plazos = [3, 5, 10, 15, 20, 25, 30];
+    const teas = [0, 0.04, 0.08, 0.12, 0.20, 0.35];
+    const headRow = el('matrixHeadRow');
+    const body = el('matrixBody');
+
+    el('matrixFLabel').textContent = fmtPct(state.f);
+    headRow.innerHTML = '<th>Plazo \\ TEA bruta</th>' + teas.map(t => `<th>${(t * 100).toFixed(0)}%</th>`).join('');
+    body.innerHTML = '';
+
+    const values = [];
+    plazos.forEach(p => {
+      teas.forEach(tea => {
+        values.push(solveEquilibriumA(state.f, tea, p, state.m));
+      });
+    });
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+
+    plazos.forEach(p => {
+      const tr = document.createElement('tr');
+      const tdLabel = document.createElement('td');
+      tdLabel.textContent = `${p} años`;
+      tr.appendChild(tdLabel);
+
+      teas.forEach(tea => {
+        const eq = solveEquilibriumA(state.f, tea, p, state.m);
+        const norm = maxV > minV ? (eq - minV) / (maxV - minV) : 0.5;
+        // Soft amber/slate heat shading (lower a* = deeper warm tone, higher a* = lighter cool)
+        const alpha = (0.08 + (1 - norm) * 0.28).toFixed(2);
+        const td = document.createElement('td');
+        td.style.background = `rgba(245, 158, 11, ${alpha})`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'matrix-cell-btn' + (state.T === p && Math.abs(state.r - tea) < 1e-4 ? ' active' : '');
+        btn.textContent = fmtPct(eq);
+        btn.title = `Aplicar Plazo ${p} años y TEA ${(tea * 100).toFixed(0)}%`;
+        btn.addEventListener('click', () => {
+          state.T = p;
+          state.r = tea;
+          clearActivePreset();
+          syncInputsFromState();
+          render();
+        });
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+
+      body.appendChild(tr);
+    });
+
+    // Automatic reading
+    const eqShort = solveEquilibriumA(state.f, state.r, 5, state.m);
+    const eqLong = solveEquilibriumA(state.f, state.r, 30, state.m);
+    const eqLowR = solveEquilibriumA(state.f, 0, state.T, state.m);
+    const eqHighR = solveEquilibriumA(state.f, 0.35, state.T, state.m);
+    el('matrixInsight').innerHTML = `
+      <strong>Lectura automática:</strong> Con una comisión de <strong>${fmtPct(state.f)}</strong> por aporte (${state.m === 1 ? 'aportes anuales' : 'aportes mensuales'}), el <strong>plazo domina el equilibrio</strong>: a ${state.r >= 0 ? fmtPct(state.r, 1) : fmtPct(state.r, 1)} de TEA, en 5 años el equilibrio es <strong>${fmtPct(eqShort)}</strong> anual, mientras que en 30 años cae a <strong>${fmtPct(eqLong)}</strong> anual porque la comisión sobre fondos se cobra repetidamente sobre el capital acumulado. En comparación, subir la TEA desde 0% hasta 35% para un plazo fijo de ${state.T} años mueve el equilibrio de <strong>${fmtPct(eqLowR)}</strong> a <strong>${fmtPct(eqHighR)}</strong>.
+    `;
+  }
+
+  // --- Yearly Table ---
+  function renderYearlyTable(sim) {
+    const tbody = el('yearlyTableBody');
+    el('yearlySubA').textContent = fmtPct(state.aSelected);
+    tbody.innerHTML = '';
+
+    sim.rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const diffClass = r.winner === 'tie' ? 'neu' : (r.winner === 'B' ? 'pos' : 'neg');
+      const winText = r.winner === 'tie' ? 'Empate' : (r.winner === 'B' ? '% s/ fondos' : '% por aporte');
+      const badgeCls = r.winner === 'tie' ? 'badge-amber' : (r.winner === 'B' ? 'badge-emerald' : 'badge-indigo');
+
+      tr.innerHTML = `
+        <td><strong>${r.year}</strong></td>
+        <td>${fmtMoney(r.contrib)}</td>
+        <td>${fmtMoney(r.gross)}</td>
+        <td>${fmtMoney(r.valA)}</td>
+        <td>${fmtMoney(r.valB)}</td>
+        <td class="${diffClass}">${fmtSignedMoney(r.diff)}</td>
+        <td>${fmtMoney(r.commA)}</td>
+        <td>${fmtMoney(r.commB)}</td>
+        <td class="left"><span class="badge ${badgeCls}">${winText}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- Export CSV ---
+  el('btnExportCsv').addEventListener('click', () => {
+    const headers = ['Costo_sobre_fondos_%', 'TEA_neta_%', 'Fondo_final_B', 'Fondo_final_A', 'Diferencia_B_menos_A', 'Diferencia_%', 'Comisiones_nominales_B', 'Resultado'];
+    const fvA = calcFVA(state.C, state.f, state.r, state.T, state.m);
+    const lines = [headers.join(',')];
+    lastTableData.forEach(r => {
+      const res = r.isEq || Math.abs(r.diff) <= 1e-7 * Math.max(1, fvA)
+        ? 'Empate'
+        : (r.diff > 0 ? 'Gana % sobre fondos' : 'Gana % por aporte');
+      lines.push([
+        (r.a * 100).toFixed(4),
+        (r.teaNetB * 100).toFixed(4),
+        r.fvB.toFixed(2),
+        fvA.toFixed(2),
+        r.diff.toFixed(2),
+        (r.diffPct * 100).toFixed(4),
+        r.commB.toFixed(2),
+        `"${res}"`
+      ].join(','));
+    });
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comparador_comisiones_f${Math.round(state.f * 100)}_r${Math.round(state.r * 100)}_T${state.T}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // --- Main Render ---
+  function render() {
+    const { C, f, r, T, m, aSelected } = state;
+    const N = m * T;
+    const aStar = solveEquilibriumA(f, r, T, m);
+    const sim = simulateYearly(C, f, r, aSelected, T, m);
+    const fv0 = sim.gross;
+    const fvA = sim.valA;
+    const fvB = sim.valB;
+    const diff = fvB - fvA;
+    const diffPct = fvA > 0 ? diff / fvA : 0;
+    const teaNetA = solveTeaNetA(f, r, T, m);
+    const teaNetB = (1 + r) * (1 - aSelected) - 1;
+
+    // Control hints
+    el('hintTotalAporte').textContent = `Total: ${fmtMoney(C * N)}`;
+    el('hintNetAporte').textContent = `Neto: ${fmtMoney(C * (1 - f))} / aporte`;
+    el('hintPeriods').textContent = `${N} aportes (${m === 1 ? 'anuales' : 'mensuales'})`;
+    el('hintTeaNetB').textContent = `TEA neta: ${fmtPct(teaNetB)}`;
+
+    // KPI 1: Equilibrium
+    el('kpiEqVal').textContent = fmtPct(aStar);
+    el('kpiEqF').textContent = fmtPct(f);
+    el('kpiEqRule').textContent = `< ${fmtPct(aStar)} gana % s/ fondos · > ${fmtPct(aStar)} gana % por aporte`;
+
+    // KPI 2: Verdict
+    el('kpiVerdictRate').textContent = fmtPct(aSelected);
+    const badge = el('kpiVerdictBadge');
+    const isTie = Math.abs(diff) <= 1e-7 * Math.max(1, fvA);
+    if (isTie) {
+      badge.className = 'badge badge-amber';
+      badge.textContent = 'Empate exacto';
+      el('kpiDiffVal').textContent = '$0,00';
+      el('kpiDiffSub').textContent = `Ambos esquemas terminan con exactamente ${fmtMoney(fvA)} en el año ${T}.`;
+    } else if (diff > 0) {
+      badge.className = 'badge badge-emerald';
+      badge.textContent = 'Gana % s/ fondos';
+      el('kpiDiffVal').textContent = fmtSignedMoney(diff);
+      el('kpiDiffSub').textContent = `El esquema sobre fondos acumula más al cierre del año ${T}; pierde % por aporte.`;
+    } else {
+      badge.className = 'badge badge-indigo';
+      badge.textContent = 'Gana % por aporte';
+      el('kpiDiffVal').textContent = fmtSignedMoney(Math.abs(diff));
+      el('kpiDiffSub').textContent = `El esquema por aporte acumula más al cierre del año ${T}; pierde % sobre fondos.`;
+    }
+    el('kpiDiffPct').textContent = fmtSignedPct(diffPct);
+    el('kpiCrossYear').textContent = sim.crossYear !== null ? `Año ${sim.crossYear}` : (diff >= 0 ? 'No cruza (B siempre gana)' : 'Año 1');
+
+    // KPI 3: Scheme A
+    el('kpiFVA').textContent = fmtMoney(fvA);
+    el('kpiASubF').textContent = fmtPct(f);
+    el('kpiTeaNetA').textContent = fmtPct(teaNetA);
+    el('kpiCommA').textContent = fmtMoney(sim.commA);
+    el('kpiDragA').textContent = fmtMoney(fv0 - fvA);
+
+    // KPI 4: Scheme B
+    el('kpiBRate').textContent = fmtPct(aSelected);
+    el('kpiBSubA').textContent = fmtPct(aSelected);
+    el('kpiFVB').textContent = fmtMoney(fvB);
+    el('kpiTeaNetB').textContent = fmtPct(teaNetB);
+    el('kpiCommB').textContent = fmtMoney(sim.commB);
+    el('kpiDragB').textContent = fmtMoney(fv0 - fvB);
+
+    // Legends
+    el('legendA1').textContent = `${fmtPct(f)} por aporte (Esquema A)`;
+    el('evoSubA').textContent = fmtPct(aSelected);
+
+    // Charts & Tables
+    renderChartFee(aStar, fvA);
+    renderChartEvo(sim);
+    renderRatesTable(aStar, fvA);
+    renderMatrix();
+    renderYearlyTable(sim);
+  }
+
+  syncInputsFromState();
+  render();
+})();
+</script>
+</body>
+</html>
